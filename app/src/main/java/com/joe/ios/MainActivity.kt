@@ -73,32 +73,61 @@ class MainActivity : Activity() {
         }
         root.addView(date)
 
-        val title = TextView(this).apply {
-            text = "Your space"
-            textSize = 20f
-            setTextColor(Color.WHITE)
-            setTypeface(null, Typeface.BOLD)
-            setPadding(0, dp(30), 0, dp(12))
-        }
-        root.addView(title)
-
-        val quickCard = TextView(this).apply {
-            text = "iOS\nA calmer, smarter home for Android."
-            textSize = 16f
-            setTextColor(Color.WHITE)
+        val widgetRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(19), dp(15), dp(19), dp(15))
-            setBackground(glassCard())
-            elevation = dp(8).toFloat()
+            setPadding(0, dp(22), 0, dp(18))
         }
-        root.addView(quickCard, LinearLayout.LayoutParams(-1, dp(96)))
+
+        val todayWidget = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(15), dp(10), dp(10), dp(10))
+            background = glassCard()
+        }
+        todayWidget.addView(TextView(this).apply {
+            text = SimpleDateFormat("EEEE", Locale.getDefault()).format(Date()).uppercase(Locale.getDefault())
+            textSize = 11f
+            setTextColor(muted)
+            setTypeface(null, Typeface.BOLD)
+        })
+        todayWidget.addView(TextView(this).apply {
+            text = SimpleDateFormat("d", Locale.getDefault()).format(Date())
+            textSize = 30f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+        })
+        widgetRow.addView(todayWidget, LinearLayout.LayoutParams(0, dp(94), 1f))
+
+        val aiWidget = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            background = glassCard()
+        }
+        aiWidget.addView(TextView(this).apply {
+            text = "✦"
+            textSize = 28f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+        })
+        aiWidget.addView(TextView(this).apply {
+            text = "iOS AI"
+            textSize = 13f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+        })
+        widgetRow.addView(aiWidget, LinearLayout.LayoutParams(0, dp(94), 1f).apply {
+            leftMargin = dp(12)
+        })
+        root.addView(widgetRow)
 
         val appsTitle = TextView(this).apply {
             text = "APPS"
             textSize = 12f
             setTextColor(muted)
             setTypeface(null, Typeface.BOLD)
-            setPadding(0, dp(24), 0, dp(10))
+            setPadding(0, dp(3), 0, dp(8))
         }
         root.addView(appsTitle)
 
@@ -224,7 +253,7 @@ class MainActivity : Activity() {
         val tile = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(3), dp(8), dp(3), dp(8))
+            setPadding(dp(2), dp(6), dp(2), dp(6))
             isClickable = true
             isFocusable = true
             setOnClickListener {
@@ -236,14 +265,10 @@ class MainActivity : Activity() {
         val icon = ImageView(this).apply {
             setImageDrawable(info.loadIcon(packageManager))
             scaleType = ImageView.ScaleType.FIT_CENTER
-            background = GradientDrawable().apply {
-                cornerRadius = dp(13).toFloat()
-                setColor(Color.argb(18, 220, 226, 239))
-                setStroke(dp(1), Color.argb(90, 190, 200, 216))
-            }
-            setPadding(dp(3), dp(3), dp(3), dp(3))
+            background = null
+            setPadding(0, 0, 0, 0)
         }
-        tile.addView(icon, LinearLayout.LayoutParams(dp(48), dp(48)))
+        tile.addView(icon, LinearLayout.LayoutParams(dp(56), dp(56)))
         val label = TextView(this).apply {
             text = info.loadLabel(packageManager)
             textSize = 10f
@@ -256,7 +281,7 @@ class MainActivity : Activity() {
         tile.addView(label, LinearLayout.LayoutParams(-1, dp(24)))
         tile.layoutParams = GridLayout.LayoutParams().apply {
             width = 0
-            height = dp(82)
+            height = dp(91)
             columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
         }
         return tile
