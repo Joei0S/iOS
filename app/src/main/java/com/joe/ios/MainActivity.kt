@@ -31,7 +31,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(12), dp(20), dp(12))
-            setBackgroundColor(background)
+            setBackgroundColor(this@MainActivity.background)
         }
 
         val island = TextView(this).apply {
