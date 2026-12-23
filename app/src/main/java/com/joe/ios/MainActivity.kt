@@ -40,7 +40,7 @@ class MainActivity : Activity() {
         window.decorView.systemUiVisibility =
             View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
 
-        val screen = FrameLayout(this).apply { setBackgroundColor(background) }
+        val screen = FrameLayout(this).apply { setBackgroundColor(this@MainActivity.background) }
         screen.addView(WaterWaveView(), FrameLayout.LayoutParams(-1, -1))
 
         val root = LinearLayout(this).apply {
