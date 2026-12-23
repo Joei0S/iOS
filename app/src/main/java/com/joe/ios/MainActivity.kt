@@ -76,7 +76,7 @@ class MainActivity : Activity() {
             textSize = 16f
             setTextColor(Color.WHITE)
             setPadding(dp(18), dp(16), dp(18), dp(16))
-            this.background = rounded(panel, 22)
+            setBackground(rounded(panel, 22))
         }
         root.addView(quickCard, LinearLayout.LayoutParams(-1, dp(94)))
 
