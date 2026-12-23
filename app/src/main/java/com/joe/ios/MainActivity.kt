@@ -39,7 +39,7 @@ class MainActivity : Activity() {
             textSize = 15f
             setTextColor(accent)
             gravity = Gravity.CENTER
-            background = rounded(Color.BLACK, 28)
+            this.background = rounded(Color.BLACK, 28)
             layoutParams = LinearLayout.LayoutParams(dp(116), dp(34)).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
                 bottomMargin = dp(24)
@@ -76,7 +76,7 @@ class MainActivity : Activity() {
             textSize = 16f
             setTextColor(Color.WHITE)
             setPadding(dp(18), dp(16), dp(18), dp(16))
-            background = rounded(panel, 22)
+            this.background = rounded(panel, 22)
         }
         root.addView(quickCard, LinearLayout.LayoutParams(-1, dp(94)))
 
