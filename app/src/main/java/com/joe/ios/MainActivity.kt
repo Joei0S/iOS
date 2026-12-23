@@ -39,7 +39,7 @@ class MainActivity : Activity() {
             textSize = 15f
             setTextColor(accent)
             gravity = Gravity.CENTER
-            this.background = rounded(Color.BLACK, 28)
+            setBackground(rounded(Color.BLACK, 28))
             layoutParams = LinearLayout.LayoutParams(dp(116), dp(34)).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
                 bottomMargin = dp(24)
