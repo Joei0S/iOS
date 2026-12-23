@@ -13,7 +13,6 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.GridLayout
@@ -27,20 +26,21 @@ import java.util.Locale
 import kotlin.math.sin
 
 class MainActivity : Activity() {
-    private val background = Color.rgb(4, 10, 25)
-    private val panel = Color.rgb(12, 27, 55)
-    private val accent = Color.rgb(0, 190, 255)
-    private val muted = Color.rgb(164, 190, 224)
+    private val background = Color.rgb(7, 9, 15)
+    private val muted = Color.rgb(166, 174, 190)
+    private val silver = Color.rgb(218, 226, 239)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.TRANSPARENT
-        window.navigationBarColor = Color.rgb(5, 12, 29)
+        window.navigationBarColor = Color.rgb(7, 9, 15)
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility =
             View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
 
-        val screen = FrameLayout(this).apply { setBackgroundColor(this@MainActivity.background) }
+        val screen = FrameLayout(this).apply {
+            setBackgroundColor(this@MainActivity.background)
+        }
         screen.addView(WaterWaveView(), FrameLayout.LayoutParams(-1, -1))
 
         val root = LinearLayout(this).apply {
@@ -51,7 +51,7 @@ class MainActivity : Activity() {
         }
 
         val island = makeDynamicIsland()
-        root.addView(island, LinearLayout.LayoutParams(dp(150), dp(40)).apply {
+        root.addView(island, LinearLayout.LayoutParams(dp(174), dp(42)).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             bottomMargin = dp(38)
         })
@@ -134,86 +134,83 @@ class MainActivity : Activity() {
         val island = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(12), 0, dp(12), 0)
-            background = GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(3, 8, 19), Color.rgb(0, 18, 40), Color.rgb(3, 8, 19))
-            ).apply {
-                cornerRadius = dp(28).toFloat()
-                setStroke(dp(1), Color.rgb(0, 145, 220))
-            }
+            setPadding(dp(10), 0, dp(12), 0)
+            background = islandBackground(130)
             elevation = dp(12).toFloat()
             isClickable = true
             isFocusable = true
         }
 
-        val torch = TextView(this).apply {
-            text = "🔦"
-            textSize = 16f
+        val orb = TextView(this).apply {
+            text = "✦"
+            textSize = 22f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            background = GradientDrawable().apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(245, 246, 250), Color.rgb(118, 128, 151), Color.rgb(35, 39, 52))
+            ).apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.rgb(13, 72, 112))
-                setStroke(dp(1), Color.rgb(52, 205, 255))
+                setStroke(dp(1), Color.rgb(225, 230, 240))
             }
         }
-        island.addView(torch, LinearLayout.LayoutParams(dp(30), dp(30)))
+        island.addView(orb, LinearLayout.LayoutParams(dp(32), dp(32)))
 
         val status = TextView(this).apply {
-            text = "iOS"
+            text = "iOS AI"
             textSize = 13f
-            setTextColor(Color.rgb(176, 231, 255))
+            setTextColor(silver)
             gravity = Gravity.CENTER
             setPadding(dp(12), 0, 0, 0)
         }
         island.addView(status, LinearLayout.LayoutParams(0, -1, 1f))
 
-        val liveDot = View(this).apply {
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.rgb(0, 220, 255))
-            }
+        val wave = TextView(this).apply {
+            text = "▂▅▇▅▂"
+            textSize = 12f
+            letterSpacing = 0.08f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
         }
-        island.addView(liveDot, LinearLayout.LayoutParams(dp(7), dp(7)).apply {
-            leftMargin = dp(4)
-        })
+        island.addView(wave, LinearLayout.LayoutParams(dp(48), -1))
 
         var expanded = false
         island.setOnClickListener {
             expanded = !expanded
-            status.text = if (expanded) "Dynamic Island" else "iOS"
-            island.animate().scaleX(if (expanded) 1.08f else 1f)
-                .scaleY(if (expanded) 1.08f else 1f).setDuration(220).start()
+            status.text = if (expanded) "Listening…" else "iOS AI"
+            wave.text = if (expanded) "▃▆█▆▃" else "▂▅▇▅▂"
+            island.animate().scaleX(if (expanded) 1.06f else 1f)
+                .scaleY(if (expanded) 1.06f else 1f).setDuration(220).start()
         }
 
-        ValueAnimator.ofInt(90, 220).apply {
-            duration = 1500
+        ValueAnimator.ofInt(75, 185).apply {
+            duration = 1900
             repeatMode = ValueAnimator.REVERSE
             repeatCount = ValueAnimator.INFINITE
             interpolator = AccelerateDecelerateInterpolator()
             addUpdateListener {
-                val alpha = it.animatedValue as Int
-                island.background = GradientDrawable(
-                    GradientDrawable.Orientation.LEFT_RIGHT,
-                    intArrayOf(Color.rgb(3, 8, 19), Color.rgb(0, 20, 45), Color.rgb(3, 8, 19))
-                ).apply {
-                    cornerRadius = dp(28).toFloat()
-                    setStroke(dp(1), Color.argb(alpha, 0, 190, 255))
-                }
-                island.elevation = dp(8 + alpha / 30).toFloat()
+                island.background = islandBackground(it.animatedValue as Int)
+                orb.alpha = 0.78f + (it.animatedValue as Int) / 900f
             }
             start()
         }
         return island
     }
 
-    private fun glassCard() = GradientDrawable(
-        GradientDrawable.Orientation.TL_BR,
-        intArrayOf(Color.rgb(13, 47, 88), Color.rgb(8, 23, 51), Color.rgb(8, 35, 69))
+    private fun islandBackground(alpha: Int) = GradientDrawable(
+        GradientDrawable.Orientation.LEFT_RIGHT,
+        intArrayOf(Color.rgb(2, 3, 7), Color.rgb(25, 28, 37), Color.rgb(2, 3, 7))
     ).apply {
         cornerRadius = dp(28).toFloat()
-        setStroke(dp(1), Color.rgb(0, 177, 245))
+        setStroke(dp(1), Color.argb(alpha, 205, 215, 230))
+    }
+
+    private fun glassCard() = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(Color.rgb(25, 29, 40), Color.rgb(12, 15, 23), Color.rgb(29, 32, 42))
+    ).apply {
+        cornerRadius = dp(28).toFloat()
+        setStroke(dp(1), Color.argb(145, 205, 215, 230))
     }
 
     private fun loadLaunchableApps(): List<ResolveInfo> {
@@ -241,8 +238,8 @@ class MainActivity : Activity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             background = GradientDrawable().apply {
                 cornerRadius = dp(13).toFloat()
-                setColor(Color.argb(24, 120, 205, 255))
-                setStroke(dp(1), Color.argb(75, 95, 205, 255))
+                setColor(Color.argb(18, 220, 226, 239))
+                setStroke(dp(1), Color.argb(90, 190, 200, 216))
             }
             setPadding(dp(3), dp(3), dp(3), dp(3))
         }
@@ -268,12 +265,12 @@ class MainActivity : Activity() {
     private inner class WaterWaveView : View(this) {
         private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = dp(2).toFloat()
+            strokeCap = Paint.Cap.ROUND
         }
         private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         private var phase = 0f
         private val animator = ValueAnimator.ofFloat(0f, (Math.PI * 2).toFloat()).apply {
-            duration = 9000
+            duration = 11000
             repeatCount = ValueAnimator.INFINITE
             interpolator = android.view.animation.LinearInterpolator()
             addUpdateListener {
@@ -293,30 +290,32 @@ class MainActivity : Activity() {
             val h = height.toFloat()
             fillPaint.shader = android.graphics.LinearGradient(
                 0f, 0f, w, h,
-                intArrayOf(Color.rgb(3, 10, 27), Color.rgb(4, 18, 43), Color.rgb(3, 9, 25)),
+                intArrayOf(Color.rgb(7, 9, 15), Color.rgb(15, 17, 24), Color.rgb(7, 9, 15)),
                 null, android.graphics.Shader.TileMode.CLAMP
             )
             canvas.drawRect(0f, 0f, w, h, fillPaint)
             fillPaint.shader = null
 
-            for (i in 0..2) {
-                val baseY = h * (0.28f + i * 0.23f)
+            // Clear, silver water caustics: no blue tint or neon-blue glow.
+            for (i in 0..3) {
+                val baseY = h * (0.25f + i * 0.19f)
                 val path = Path().apply {
-                    moveTo(-w * 0.1f, baseY)
+                    moveTo(-w * 0.12f, baseY)
                     cubicTo(
-                        w * 0.20f, baseY + sin(phase + i).toFloat() * h * 0.07f,
-                        w * 0.48f, baseY - h * 0.10f + sin(phase * 0.8f + i).toFloat() * h * 0.06f,
-                        w * 0.68f, baseY + h * 0.015f
+                        w * 0.18f, baseY + sin(phase + i).toFloat() * h * 0.055f,
+                        w * 0.43f, baseY - h * 0.085f + sin(phase * 0.72f + i).toFloat() * h * 0.045f,
+                        w * 0.66f, baseY + h * 0.015f
                     )
                     cubicTo(
-                        w * 0.86f, baseY + h * 0.11f,
-                        w * 0.95f, baseY - h * 0.13f + sin(phase + i * 2).toFloat() * h * 0.06f,
-                        w * 1.12f, baseY - h * 0.02f
+                        w * 0.86f, baseY + h * 0.095f,
+                        w * 0.98f, baseY - h * 0.10f + sin(phase + i * 1.7f).toFloat() * h * 0.05f,
+                        w * 1.12f, baseY - h * 0.015f
                     )
                 }
-                wavePaint.color = Color.argb(65 + i * 18, 0, 135 + i * 25, 255)
-                wavePaint.strokeWidth = dp(2 + i).toFloat()
-                wavePaint.setShadowLayer(dp(14 + i * 5).toFloat(), 0f, 0f, Color.rgb(0, 145, 255))
+                val alpha = 25 + i * 12
+                wavePaint.color = Color.argb(alpha, 218, 226, 239)
+                wavePaint.strokeWidth = dp(if (i == 0) 2 else 1).toFloat()
+                wavePaint.setShadowLayer(dp(10 + i * 3).toFloat(), 0f, 0f, Color.argb(45, 230, 235, 245))
                 canvas.drawPath(path, wavePaint)
             }
             wavePaint.clearShadowLayer()
