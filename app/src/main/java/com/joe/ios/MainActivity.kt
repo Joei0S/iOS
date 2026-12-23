@@ -88,7 +88,7 @@ class MainActivity : Activity() {
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(19), dp(15), dp(19), dp(15))
-            background = glassCard()
+            setBackground(glassCard())
             elevation = dp(8).toFloat()
         }
         root.addView(quickCard, LinearLayout.LayoutParams(-1, dp(96)))
